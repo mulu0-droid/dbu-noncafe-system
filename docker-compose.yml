@@ -1,0 +1,107 @@
+# DEMO STACK (not verified: written without Docker available). Run:
+#   scripts/make-certs.sh   (once; needs mkcert)      scripts/gen-env.sh   (once)
+#   docker compose up --build
+# Open https://localhost (app), http://localhost:8025 (Mailpit = the fake email inbox).
+services:
+  app-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: noncafe
+      POSTGRES_USER: ${APP_DB_USER:?run scripts/gen-env.sh}
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:?run scripts/gen-env.sh}
+    volumes: ["appdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d noncafe"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  registrar-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: registrar_demo
+      POSTGRES_USER: ${REGISTRAR_DB_USER:?run scripts/gen-env.sh}
+      POSTGRES_PASSWORD: ${REGISTRAR_DB_PASSWORD:?run scripts/gen-env.sh}
+    volumes: ["registrardata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d registrar_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?run scripts/gen-env.sh}", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$${REDIS_PASSWORD}\" ping | grep PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  mailpit:
+    image: axllent/mailpit
+    ports: ["127.0.0.1:8025:8025"]   # inbox UI; SMTP (1025) stays inside the Docker network
+
+  mock-registrar:
+    build: ./mock-registrar
+    environment:
+      REGISTRAR_DB_URL: jdbc:postgresql://registrar-db:5432/registrar_demo
+      REGISTRAR_DB_USER: ${REGISTRAR_DB_USER}
+      REGISTRAR_DB_PASSWORD: ${REGISTRAR_DB_PASSWORD}
+      REGISTRAR_API_KEY: ${REGISTRAR_API_KEY}
+      SPRING_PROFILES_ACTIVE: demo
+    ports: ["127.0.0.1:8081:8081"]   # published only for Postman/debugging
+    depends_on:
+      registrar-db: {condition: service_healthy}
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: dev,demo
+      DB_URL: jdbc:postgresql://app-db:5432/noncafe
+      DB_USERNAME: ${APP_DB_USER}
+      DB_PASSWORD: ${APP_DB_PASSWORD}
+      OTP_HMAC_SECRET: ${OTP_HMAC_SECRET:?run scripts/gen-env.sh}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?run scripts/gen-env.sh}
+      OTP_DETAILED_ERRORS: ${OTP_DETAILED_ERRORS:-false}
+      REGISTRAR_BASE_URL: http://mock-registrar:8081
+      REGISTRAR_API_KEY: ${REGISTRAR_API_KEY}
+      REGISTRAR_ALLOW_INSECURE_HTTP: "true"   # private Docker network, demo only
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_SMTP_AUTH: "false"
+      MAIL_STARTTLS: "false"
+      EMAIL_FROM: no-reply@dbu-demo.invalid
+      COOKIE_SECURE: "true"                   # the browser talks HTTPS to Nginx
+      FORWARD_HEADERS: native                 # trust Nginx's X-Forwarded-* (so rate limits see the real client IP)
+      CORS_ALLOWED_ORIGINS: https://localhost
+      SWAGGER_ENABLED: "true"
+      CAFE_MODE: ${CAFE_MODE:-disabled}
+      FINANCE_ACCESS_ENABLED: ${FINANCE_ACCESS_ENABLED:-false}
+      DEMO_STAFF_PASSWORD: ${DEMO_STAFF_PASSWORD:?run scripts/gen-env.sh}
+      UPLOADS_DIR: /data/uploads
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    volumes: ["uploads:/data/uploads"]
+    depends_on:
+      app-db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      mock-registrar: {condition: service_started}
+      mailpit: {condition: service_started}
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    ports: ["443:443", "80:80"]
+    volumes: ["./nginx/certs:/etc/nginx/certs:ro"]
+    depends_on:
+      backend: {condition: service_started}
+
+volumes:
+  appdata:
+  registrardata:
+  uploads:
