@@ -1,0 +1,129 @@
+spring:
+  application:
+    name: dbu-noncafe-backend
+  threads:
+    virtual:
+      enabled: true            # Java 21 virtual threads: cheap concurrency for I/O-heavy calls (registrar, email, DB)
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate       # schema is owned by Flyway migrations only
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+  session:
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 * * * * *"
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  servlet:
+    multipart:
+      max-file-size: 5MB          # per file (placeholder rule until DBU confirms)
+      max-request-size: 16MB      # 3 files + form fields
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 500ms
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:25}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:false}
+          starttls:
+            enable: ${MAIL_STARTTLS:false}
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: ${FORWARD_HEADERS:none}
+  compression:
+    enabled: true
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:30m}
+      cookie:
+        name: DBU_SESSION
+        http-only: true
+        secure: ${COOKIE_SECURE:true}
+        same-site: ${COOKIE_SAME_SITE:lax}
+
+management:
+  health:
+    redis:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
+
+app:
+  registrar:
+    base-url: ${REGISTRAR_BASE_URL}
+    api-key: ${REGISTRAR_API_KEY}
+    allow-insecure-http: ${REGISTRAR_ALLOW_INSECURE_HTTP:false}
+    connect-timeout: 3s
+    read-timeout: 5s
+  email:
+    from: ${EMAIL_FROM:no-reply@example.edu}
+    allowed-domains: ${EMAIL_ALLOWED_DOMAINS:}
+  otp:
+    length: 6
+    ttl: 5m
+    max-attempts: 5
+    resend-cooldown: ${OTP_RESEND_COOLDOWN:60s}
+    resend-grace: ${OTP_RESEND_GRACE:5s}
+    max-per-hour: ${OTP_MAX_PER_HOUR:5}
+    verify-attempts-per-window: 10
+    detailed-errors: ${OTP_DETAILED_ERRORS:false}
+    hmac-secret: ${OTP_HMAC_SECRET}
+  security:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    auth-requests-per-minute-per-ip: 20
+  cafe:
+    mode: ${CAFE_MODE:disabled}   # mock (demo) | disabled. No real Cafe API is confirmed yet.
+    max-attempts: 6
+  finance:
+    access-enabled: ${FINANCE_ACCESS_ENABLED:false}   # UNCONFIRMED: DBU must decide whether Finance gets system access
+  uploads:
+    dir: ${UPLOADS_DIR:./uploads-data}
+    max-file-bytes: 5242880
+    max-files: 3
+  crypto:
+    data-key: ${DATA_ENCRYPTION_KEY}
+  reports:
+    columns: ${REPORT_COLUMNS:reference,studentId,fullName,department,faculty,network,phone,bankAccount}
+  redis:
+    enabled: ${REDIS_ENABLED:false}
