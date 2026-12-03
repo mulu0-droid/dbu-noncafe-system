@@ -1,0 +1,6 @@
+﻿services:
+  backend:
+    environment:
+      OTP_RESEND_COOLDOWN: "1s"
+      OTP_RESEND_GRACE: "0s"
+      OTP_MAX_PER_HOUR: "100"
