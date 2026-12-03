@@ -1,0 +1,1776 @@
+{
+ "info": {
+  "name": "DBU Non-Cafe: full system",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "NOT YET EXECUTED by the author. Start the stack (docker compose up --build). In Postman: turn OFF 'SSL certificate verification' (or install the mkcert root CA), set registrarKey and staffPassword (from your .env), and attach any small PDF to the 'documents' field of the submit requests. Run the folders in order; Postman keeps cookies per domain, so each login replaces the previous session. The Cafe worker runs every ~5 s."
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "https://localhost/api/v1"
+  },
+  {
+   "key": "registrarUrl",
+   "value": "http://localhost:8081"
+  },
+  {
+   "key": "mailpitUrl",
+   "value": "http://localhost:8025"
+  },
+  {
+   "key": "registrarKey",
+   "value": "PUT_REGISTRAR_API_KEY_HERE"
+  },
+  {
+   "key": "staffPassword",
+   "value": "PUT_DEMO_STAFF_PASSWORD_HERE"
+  },
+  {
+   "key": "studentId",
+   "value": "DEMO0001"
+  },
+  {
+   "key": "idemKey",
+   "value": ""
+  },
+  {
+   "key": "code",
+   "value": ""
+  },
+  {
+   "key": "mailTo",
+   "value": ""
+  },
+  {
+   "key": "mailId",
+   "value": ""
+  },
+  {
+   "key": "shape",
+   "value": ""
+  },
+  {
+   "key": "termsVersion",
+   "value": "1"
+  },
+  {
+   "key": "reference",
+   "value": ""
+  },
+  {
+   "key": "regId",
+   "value": ""
+  },
+  {
+   "key": "periodId",
+   "value": ""
+  },
+  {
+   "key": "reportId",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "1. Mock Registrar (demo)",
+   "item": [
+    {
+     "name": "Lookup eligible student",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{registrarKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{registrarUrl}}/api/v1/students/lookup",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"studentId\": \"DEMO0001\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "const j=pm.response.json(); pm.test('full record', ()=>{pm.expect(j.officialEmail).to.be.a('string');pm.expect(j.faculty).to.be.a('string');pm.expect(j).to.have.property('registrationStatus');});"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Lookup student without email",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{registrarKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{registrarUrl}}/api/v1/students/lookup",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"studentId\": \"DEMO0006\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('null email', ()=>pm.expect(pm.response.json().officialEmail).to.eql(null));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Lookup unknown student",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{registrarKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{registrarUrl}}/api/v1/students/lookup",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"studentId\": \"DEMO9999\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 404', ()=>pm.response.to.have.status(404));",
+         "pm.test('explicit body', ()=>pm.expect(pm.response.json().error).to.eql('student_not_found'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Lookup without key",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{registrarUrl}}/api/v1/students/lookup",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"studentId\": \"DEMO0001\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', ()=>pm.response.to.have.status(401));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Outage ON",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{registrarKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{registrarUrl}}/demo/outage",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": true}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Lookup during outage",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{registrarKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{registrarUrl}}/api/v1/students/lookup",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"studentId\": \"DEMO0001\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 503', ()=>pm.response.to.have.status(503));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Outage OFF",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "X-Api-Key",
+        "value": "{{registrarKey}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{registrarUrl}}/demo/outage",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"enabled\": false}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "2. Student journey (run in order; uses DEMO0001)",
+   "item": [
+    {
+     "name": "Page load: GET /students/me (401, sets the XSRF cookie)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/students/me"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', ()=>pm.response.to.have.status(401));",
+         "pm.test('XSRF cookie exists before any POST', ()=>pm.expect(pm.cookies.get('XSRF-TOKEN')).to.be.a('string'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Start with an UNKNOWN id",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/start",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"universityId\": \"DEMO9999\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 202', ()=>pm.response.to.have.status(202));",
+         "pm.collectionVariables.set('shape', pm.response.text()); pm.test('no maskedEmail', ()=>pm.expect(pm.response.json()).to.not.have.property('maskedEmail'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Start with the demo student (identical answer)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/start",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"universityId\": \"{{studentId}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 202', ()=>pm.response.to.have.status(202));",
+         "pm.test('identical to the unknown-ID answer', ()=>pm.expect(pm.response.text()).to.eql(pm.collectionVariables.get('shape')));",
+         "pm.collectionVariables.set('mailTo','demo0001@students.demo.invalid');"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Student: find newest email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/search?query=to:{{mailTo}}&limit=1"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const m = pm.response.json().messages || []; pm.test('an email arrived', ()=>pm.expect(m.length).to.be.above(0));",
+         "if (m.length) pm.collectionVariables.set('mailId', m[0].ID);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Student: read the code",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/message/{{mailId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const c=(pm.response.json().Text||'').match(/\\b(\\d{6})\\b/); pm.test('code found', ()=>pm.expect(c).to.not.equal(null)); if(c) pm.collectionVariables.set('code', c[1]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Verify with a WRONG code",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/verify-otp",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"universityId\": \"{{studentId}}\", \"code\": \"000000\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 400', ()=>pm.response.to.have.status(400));",
+         "pm.test('OTP_INVALID', ()=>pm.expect(pm.response.json().code).to.eql('OTP_INVALID'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Verify with the emailed code",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/auth/verify-otp",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"universityId\": \"{{studentId}}\", \"code\": \"{{code}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('student role', ()=>pm.expect(pm.response.json().role).to.eql('STUDENT'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "My profile",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/students/me"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('name from the Registrar', ()=>pm.expect(pm.response.json().name).to.be.a('string').and.not.empty);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Eligibility",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/registrations/eligibility"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('ELIGIBLE (demo rules)', ()=>pm.expect(pm.response.json().status).to.eql('ELIGIBLE'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Current terms",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/terms/current"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('termsVersion', pm.response.json().version);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Submit application (select a small PDF in 'documents')",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Idempotency-Key",
+        "value": "{{idemKey}}"
+       }
+      ],
+      "url": "{{baseUrl}}/registrations",
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "network",
+         "value": "ETHIO_TELECOM",
+         "type": "text"
+        },
+        {
+         "key": "phone",
+         "value": "0911223344",
+         "type": "text"
+        },
+        {
+         "key": "bankAccountNumber",
+         "value": "1000123456789",
+         "type": "text"
+        },
+        {
+         "key": "termsVersion",
+         "value": "{{termsVersion}}",
+         "type": "text"
+        },
+        {
+         "key": "documents",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }",
+         "pm.collectionVariables.set('idemKey', pm.collectionVariables.get('idemKey') || pm.variables.replaceIn('{{$guid}}'));"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', ()=>pm.response.to.have.status(201));",
+         "pm.test('reference + FINANCE_REVIEW', ()=>{const j=pm.response.json();pm.expect(j.reference).to.match(/^NC-/);pm.expect(j.bankVerification).to.eql('FINANCE_REVIEW');}); pm.collectionVariables.set('reference', pm.response.json().reference);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Submit again with the SAME key (replay, no second application)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Idempotency-Key",
+        "value": "{{idemKey}}"
+       }
+      ],
+      "url": "{{baseUrl}}/registrations",
+      "body": {
+       "mode": "formdata",
+       "formdata": [
+        {
+         "key": "network",
+         "value": "ETHIO_TELECOM",
+         "type": "text"
+        },
+        {
+         "key": "phone",
+         "value": "0911223344",
+         "type": "text"
+        },
+        {
+         "key": "bankAccountNumber",
+         "value": "1000123456789",
+         "type": "text"
+        },
+        {
+         "key": "termsVersion",
+         "value": "{{termsVersion}}",
+         "type": "text"
+        },
+        {
+         "key": "documents",
+         "type": "file",
+         "src": []
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('same reference', ()=>pm.expect(pm.response.json().reference).to.eql(pm.collectionVariables.get('reference')));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "My application",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/registrations/me"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('PENDING and masked', ()=>{const j=pm.response.json();pm.expect(j.status).to.eql('PENDING');pm.expect(JSON.stringify(j)).to.not.include('1000123456789');});"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Notifications",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/notifications"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Student tries a staff endpoint (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/registrations"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 403', ()=>pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Logout",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": "{{baseUrl}}/auth/logout"
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 204', ()=>pm.response.to.have.status(204));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "3. Staff journey (after the student journey; the correction/resubmit loop is covered by the Java integration test and the browser)",
+   "item": [
+    {
+     "name": "demo.employee: set email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/info"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('mailTo','demo.employee@staff.demo.invalid');"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.employee: password step",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.employee\", \"password\": \"{{staffPassword}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 202', ()=>pm.response.to.have.status(202));",
+         "pm.test('mfa required', ()=>pm.expect(pm.response.json().mfaRequired).to.eql(true));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.employee: find newest email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/search?query=to:{{mailTo}}&limit=1"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const m = pm.response.json().messages || []; pm.test('an email arrived', ()=>pm.expect(m.length).to.be.above(0));",
+         "if (m.length) pm.collectionVariables.set('mailId', m[0].ID);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.employee: read the code",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/message/{{mailId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const c=(pm.response.json().Text||'').match(/\\b(\\d{6})\\b/); pm.test('code found', ()=>pm.expect(c).to.not.equal(null)); if(c) pm.collectionVariables.set('code', c[1]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.employee: verify code",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/verify",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.employee\", \"code\": \"{{code}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('role present', ()=>pm.expect(pm.response.json().role).to.be.a('string'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Employee: queue shows the application",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/registrations?status=PENDING"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "const it=(pm.response.json().items||[]).find(x=>x.reference===pm.collectionVariables.get('reference')); pm.test('found', ()=>pm.expect(it).to.not.equal(undefined)); if(it) pm.collectionVariables.set('regId', it.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Employee: cannot approve (403)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/registrations/{{regId}}/decision",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"decision\": \"APPROVE\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 403', ()=>pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.manager: set email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/info"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('mailTo','demo.manager@staff.demo.invalid');"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.manager: password step",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.manager\", \"password\": \"{{staffPassword}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 202', ()=>pm.response.to.have.status(202));",
+         "pm.test('mfa required', ()=>pm.expect(pm.response.json().mfaRequired).to.eql(true));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.manager: find newest email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/search?query=to:{{mailTo}}&limit=1"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const m = pm.response.json().messages || []; pm.test('an email arrived', ()=>pm.expect(m.length).to.be.above(0));",
+         "if (m.length) pm.collectionVariables.set('mailId', m[0].ID);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.manager: read the code",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/message/{{mailId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const c=(pm.response.json().Text||'').match(/\\b(\\d{6})\\b/); pm.test('code found', ()=>pm.expect(c).to.not.equal(null)); if(c) pm.collectionVariables.set('code', c[1]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.manager: verify code",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/verify",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.manager\", \"code\": \"{{code}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('role present', ()=>pm.expect(pm.response.json().role).to.be.a('string'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: approve",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/registrations/{{regId}}/decision",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"decision\": \"APPROVE\", \"reason\": \"documents ok\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('APPROVED + UPDATE_PENDING', ()=>{const j=pm.response.json();pm.expect(j.status).to.eql('APPROVED');pm.expect(j.cafeAccess).to.eql('UPDATE_PENDING');});"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: decide again (409)",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/registrations/{{regId}}/decision",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"decision\": \"REJECT\", \"reason\": \"changed my mind\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 409', ()=>pm.response.to.have.status(409));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: wait ~15 s for the Cafe worker, then read detail",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/registrations/{{regId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('sync info present', ()=>pm.expect(pm.response.json().sync).to.not.equal(null));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: periods",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/periods"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.collectionVariables.set('periodId', pm.response.json()[0].id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: generate report",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/reports",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"periodId\": \"{{periodId}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', ()=>pm.response.to.have.status(201));",
+         "pm.collectionVariables.set('reportId', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: report as Excel",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/reports/{{reportId}}/excel"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('xlsx', ()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('spreadsheetml'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: report as PDF",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/reports/{{reportId}}/pdf"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('pdf', ()=>pm.expect(pm.response.headers.get('Content-Type')).to.include('pdf'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: submit report to Finance",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/reports/{{reportId}}/submit",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"note\": \"sent\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Manager: audit log",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/audit?size=50"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('has approval entry', ()=>pm.expect(JSON.stringify(pm.response.json())).to.include('REGISTRATION_APPROVED'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.ict: set email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/info"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('mailTo','demo.ict@staff.demo.invalid');"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.ict: password step",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.ict\", \"password\": \"{{staffPassword}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 202', ()=>pm.response.to.have.status(202));",
+         "pm.test('mfa required', ()=>pm.expect(pm.response.json().mfaRequired).to.eql(true));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.ict: find newest email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/search?query=to:{{mailTo}}&limit=1"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const m = pm.response.json().messages || []; pm.test('an email arrived', ()=>pm.expect(m.length).to.be.above(0));",
+         "if (m.length) pm.collectionVariables.set('mailId', m[0].ID);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.ict: read the code",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/message/{{mailId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const c=(pm.response.json().Text||'').match(/\\b(\\d{6})\\b/); pm.test('code found', ()=>pm.expect(c).to.not.equal(null)); if(c) pm.collectionVariables.set('code', c[1]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.ict: verify code",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/verify",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.ict\", \"code\": \"{{code}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('role present', ()=>pm.expect(pm.response.json().role).to.be.a('string'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "ICT admin: applications are closed (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/registrations"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 403', ()=>pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "ICT admin: staff accounts",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/staff"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "ICT admin: audit log",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/audit"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.finance: set email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/info"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.collectionVariables.set('mailTo','demo.finance@staff.demo.invalid');"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.finance: password step",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.finance\", \"password\": \"{{staffPassword}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 202', ()=>pm.response.to.have.status(202));",
+         "pm.test('mfa required', ()=>pm.expect(pm.response.json().mfaRequired).to.eql(true));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.finance: find newest email",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/search?query=to:{{mailTo}}&limit=1"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const m = pm.response.json().messages || []; pm.test('an email arrived', ()=>pm.expect(m.length).to.be.above(0));",
+         "if (m.length) pm.collectionVariables.set('mailId', m[0].ID);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.finance: read the code",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{mailpitUrl}}/api/v1/message/{{mailId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const c=(pm.response.json().Text||'').match(/\\b(\\d{6})\\b/); pm.test('code found', ()=>pm.expect(c).to.not.equal(null)); if(c) pm.collectionVariables.set('code', c[1]);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "demo.finance: verify code",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/staff/auth/verify",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"username\": \"demo.finance\", \"code\": \"{{code}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('role present', ()=>pm.expect(pm.response.json().role).to.be.a('string'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Finance: sees the approved application with the full account number",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/registrations/{{regId}}"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', ()=>pm.response.to.have.status(200));",
+         "pm.test('full account number for Finance only', ()=>pm.expect(pm.response.json().bankAccount).to.eql('1000123456789'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Finance: cannot open documents (403)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": "{{baseUrl}}/admin/registrations/{{regId}}/documents/00000000-0000-0000-0000-000000000000"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 403', ()=>pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Finance: cannot generate reports (403)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{baseUrl}}/admin/reports",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"periodId\": \"{{periodId}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const t = pm.cookies.get('XSRF-TOKEN'); if (t) { pm.request.headers.upsert({key:'X-XSRF-TOKEN', value:t}); }"
+        ]
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 403', ()=>pm.response.to.have.status(403));"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
