@@ -1,0 +1,6 @@
+# Local/demo convenience ONLY. StartupGuard refuses to start if "dev" or "demo" is active together with "prod".
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
