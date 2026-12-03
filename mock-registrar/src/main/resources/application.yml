@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: mock-registrar
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${REGISTRAR_DB_URL}
+    username: ${REGISTRAR_DB_USER}
+    password: ${REGISTRAR_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+server:
+  port: ${PORT:8081}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+registrar:
+  api-key: ${REGISTRAR_API_KEY}
