@@ -120,7 +120,7 @@ export const en = {
   'notif.CORRECTION_REQUIRED': 'The cafeteria office asked for changes to your application.',
   'notif.APPROVED': 'Your application was approved.',
   'notif.REJECTED': 'Your application was not approved.',
-  'notif.NON_CAFE_ACTIVE': 'Your non-cafe registration is now active for the current semester.',
+  'notif.NON_CAFE_ACTIVE': 'Your non-cafe registration is now active for the current semester. You are no longer permitted to access the university cafeteria using your student ID.',
   'notif.other': 'There is an update on your application.',
   'notif.markRead': 'Mark as read',
 } as const

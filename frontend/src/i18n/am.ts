@@ -25,7 +25,7 @@ export const am: Record<Key, string> = {
   'identify.idLabel': 'የዩኒቨርሲቲ መታወቂያ ቁጥር', 'identify.continue': 'ቀጥል',
   'val.id.required': 'የዩኒቨርሲቲ መታወቂያ ቁጥርዎን ያስገቡ።', 'val.id.long': 'ይህ መታወቂያ ቁጥር በጣም ረጅም ነው።', 'val.id.chars': 'ፊደላትን፣ ቁጥሮችን እና “/” ብቻ ይጠቀሙ።',
 
-  'otp.title': 'ኮድዎን ያስገቡ', 'otp.intro': 'ይህ መታወቂያ ቁጥር ተመዝግቦ ከሆነ፣ ባለ 6 አሃዝ ኮድ ወደ ዩኒቨርሲቲ ኦፊሴላዊ ኢሜይል እየተላከ ነው', 'otp.label': 'የማረጋገጫ ኮድ',
+  'otp.title': 'ኮድዎን ያስገቡ', 'otp.intro': 'ይህ መታወቂያ ቁጥር ተመዝግቦ ከሆነ፣ ባለ 6 አሃዝ ኮድ ወደ ዩኒቨርሲቲ ኦፊሴላዊ ኢሜይል እየተላከ ነው።', 'otp.label': 'የማረጋገጫ ኮድ',
   'otp.expiresIn': 'ኮዱ የሚያበቃው በ{time} ውስጥ ነው', 'otp.expired': 'ይህ ኮድ ጊዜው አልፎበታል። አዲስ ኮድ ይጠይቁ።', 'otp.retryIn': 'በ{time} ውስጥ እንደገና ይሞክሩ።',
   'otp.verify': 'አረጋግጥ', 'otp.resend': 'ኮዱን እንደገና ላክ', 'otp.resendIn': 'ኮዱን እንደገና ለመላክ {s} ሰከንድ ይጠብቁ', 'otp.verified': 'ኢሜይል ተረጋግጧል',
   'otp.resent': 'ተመዝግቦ ከሆነ፣ አዲስ ኮድ በመላክ ላይ ነው', 'otp.changeId': 'ሌላ መታወቂያ ቁጥር ተጠቀም',
@@ -120,7 +120,7 @@ export const am: Record<Key, string> = {
   'notif.CORRECTION_REQUIRED': 'የካፌ ጽሕፈት ቤት በማመልከቻዎ ላይ ለውጥ ጠይቋል።',
   'notif.APPROVED': 'ማመልከቻዎ ጸድቋል።',
   'notif.REJECTED': 'ማመልከቻዎ አልጸደቀም።',
-  'notif.NON_CAFE_ACTIVE': 'የነን ካፌ አገልግሎት መዳረሻዎ ለዚህ ሴሚስተር ተግባራዊ ሆኗል።',
+  'notif.NON_CAFE_ACTIVE': 'የነን ካፌ ምዝገባዎ ለዚህ ሴሚስተር ተግባራዊ ሆኗል። ከዚህ በኋላ የተማሪ መታወቂያዎን በመጠቀም የዩኒቨርሲቲውን ካፌ መጠቀም አይችሉም። ',
   'notif.other': 'በማመልከቻዎ ላይ ዝማኔ አለ።',
   'notif.markRead': 'እንደተነበበ ምልክት ያድርጉ',
 }
