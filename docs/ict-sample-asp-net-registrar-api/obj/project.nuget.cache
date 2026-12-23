@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dgSpecHash": "atMK7cjS95g=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Hp\\OneDrive\\Desktop\\dbu-noncafe-system\\docs\\ict-sample-asp-net-registrar-api\\DbuRegistrarApi.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Hp\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.34\\microsoft.netcore.app.ref.8.0.34.nupkg.sha512",
+    "C:\\Users\\Hp\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.34\\microsoft.windowsdesktop.app.ref.8.0.34.nupkg.sha512",
+    "C:\\Users\\Hp\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.34\\microsoft.aspnetcore.app.ref.8.0.34.nupkg.sha512",
+    "C:\\Users\\Hp\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\8.0.34\\microsoft.netcore.app.host.win-x64.8.0.34.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1900",
+      "level": "Warning",
+      "message": "Error occurred while getting package vulnerability data: No such host is known. (api.nuget.org:443)",
+      "projectPath": "C:\\Users\\Hp\\OneDrive\\Desktop\\dbu-noncafe-system\\docs\\ict-sample-asp-net-registrar-api\\DbuRegistrarApi.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\Hp\\OneDrive\\Desktop\\dbu-noncafe-system\\docs\\ict-sample-asp-net-registrar-api\\DbuRegistrarApi.csproj",
+      "targetGraphs": []
+    }
+  ]
+}

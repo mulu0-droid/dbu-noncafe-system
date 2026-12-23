@@ -1,0 +1,2 @@
+﻿ALTER TABLE audit_logs
+    ALTER COLUMN outcome TYPE VARCHAR(40);
